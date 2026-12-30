@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Family, Happy New Year 2027 - จับรางวัล & แลกของขวัญ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects (no external audio URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Kanit & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --cream-bg: #fff5f6;
+            --gold-primary: #d97c88;
+            --gold-dark: #a8505e;
+            --gold-light: #fbdde2;
+            --sage-green: #b56576;
+            --text-dark: #4a2e33;
+        }
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #d99b9b;
+            color: var(--text-dark);
+            background-image: 
+                radial-gradient(circle at 18% 20%, rgba(255, 240, 243, 0.85) 0%, transparent 42%),
+                radial-gradient(circle at 82% 18%, rgba(232, 165, 152, 0.65) 0%, transparent 45%),
+                radial-gradient(circle at 78% 82%, rgba(255, 229, 232, 0.75) 0%, transparent 45%),
+                radial-gradient(circle at 20% 85%, rgba(183, 110, 121, 0.55) 0%, transparent 50%),
+                linear-gradient(135deg, #f3d5d5 0%, #d89a9e 28%, #f8e5e5 50%, #c87d87 75%, #e8b4b8 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Playfair Display', 'Kanit', serif;
+        }
+        /* Fairy lights glow animation */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+        .fairy-bulb {
+            animation: twinkle 2.4s infinite ease-in-out;
+        }
+        .fairy-bulb:nth-child(2n) { animation-delay: 0.6s; }
+        .fairy-bulb:nth-child(3n) { animation-delay: 1.2s; }
+
+        /* 3D Character Card Effect */
+        .char-3d-badge {
+            box-shadow: 0 12px 24px -6px rgba(166, 105, 98, 0.35), inset 0 4px 8px rgba(255, 255, 255, 0.85);
+            border: 4px solid #fff;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .char-3d-active {
+            transform: scale(1.12) translateY(-6px);
+            box-shadow: 0 20px 32px -8px rgba(201, 138, 130, 0.55), 0 0 0 4px #f0d5d1;
+        }
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+        /* Falling Snow Canvas (Winter Theme) */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #fcebef; }
+        ::-webkit-scrollbar-thumb { background: #e0919c; border-radius: 9999px; }
+        .gold-btn {
+            background: linear-gradient(135deg, #f29ca6 0%, #c96877 100%);
+            box-shadow: 0 6px 18px -4px rgba(201, 104, 119, 0.55);
+            transition: all 0.2s ease;
+        }
+        .gold-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -4px rgba(201, 104, 119, 0.7);
+        }
+        .gold-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -4px rgba(181, 115, 107, 0.65);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: translateY(0px);
+        }
+        .gold-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .glass-card {
+            background: rgba(255, 252, 253, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid #f7cfd6;
+            box-shadow: 0 12px 32px -10px rgba(181, 101, 118, 0.2);
+        }
+    </style>
+</head>
+<body class="relative pb-16">
+    <!-- Falling Snow Canvas -->
+    <canvas id="snow-canvas"></canvas>
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Fairy Lights Decoration -->
+    <div class="w-full overflow-hidden h-10 flex items-start justify-around pointer-events-none select-none opacity-90 relative z-10">
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-amber-100 shadow-[0_0_10px_#fef3c7] translate-y-2.5"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-rose-300 shadow-[0_0_10px_#fda4af] translate-y-2"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-pink-200 shadow-[0_0_10px_#fbcfe8] translate-y-3"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-rose-200 shadow-[0_0_10px_#fecdd3] translate-y-2"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-amber-100 shadow-[0_0_10px_#fef3c7] translate-y-2.5"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-rose-300 shadow-[0_0_10px_#fda4af] translate-y-2"></span>
+            <span class="fairy-bulb w-2.5 h-3 rounded-full bg-pink-200 shadow-[0_0_10px_#fbcfe8] translate-y-2.5"></span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-2 relative z-10">
+        <!-- Header & House Illustration Banner -->
+        <header class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/90 border border-rose-300/80 text-[#a8505e] text-xs sm:text-sm font-medium mb-2 shadow-sm">
+                <span>❄️✨ ส่งท้ายปีเก่า ต้อนรับปีใหม่ รวมใจครอบครัว</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-wide text-[#c96877] drop-shadow-sm">
+                HAPPY FAMILY, HAPPY NEW YEAR 2027
+            </h1>
+            <p class="text-sm sm:text-base text-[#6b4249] mt-1">
+                วันพฤหัสบดีที่ 31 ธันวาคม 2569 • เวลา 12.00 น. เป็นต้นไป • <strong class="text-[#a8505e]">สถานที่: บ้านลัดดารมย์ / บ้านลุงเษม</strong>
+            </p>
+
+            <!-- House Image Card (User can upload/replace with their exact invitation house image) -->
+            <div class="mt-4 max-w-2xl mx-auto glass-card rounded-3xl p-2 sm:p-3 relative overflow-hidden">
+                <div class="relative rounded-2xl overflow-hidden bg-[#fcebef] aspect-[16/7] sm:aspect-[21/8] flex items-center justify-center group">
+                    <img id="house-img"
+                         src="https://placehold.co/960x360/fcebef/a8505e?text=%F0%9F%8F%A1+%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%A5%E0%B8%B1%E0%B8%94%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%A1%E0%B8%A2%E0%B9%8C+%2F+%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%A5%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%A9%E0%B8%A1"
+                         alt="บ้านลัดดารมย์ / บ้านลุงเษม"
+                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent flex items-end justify-between p-3 sm:p-4">
+                        <div class="text-left text-white drop-shadow">
+                            <p class="text-xs sm:text-sm font-medium opacity-95">📍 บ้านลัดดารมย์ / บ้านลุงเษม</p>
+                            <p class="text-[11px] sm:text-xs opacity-85">อัปโหลดรูปบ้านจากไฟล์ภาพของคุณได้ทันที</p>
+                        </div>
+                        <label class="cursor-pointer bg-white/95 hover:bg-white text-[#a8505e] text-xs font-semibold px-3 py-1.5 rounded-xl shadow flex items-center gap-1.5 transition">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                            <span>เลือกรูปบ้าน</span>
+                            <input type="file" id="house-upload" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6">
+            <button data-tab="lucky" class="tab-btn active-tab px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base font-semibold flex items-center gap-2 transition shadow-sm bg-[#d97c88] text-white">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>จับรางวัลพิเศษ</span>
+            </button>
+            <button data-tab="exchange" class="tab-btn px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base font-semibold flex items-center gap-2 transition bg-white/80 hover:bg-white text-[#8f5650] border border-[#edd2ce]">
+                <i data-lucide="gift" class="w-4 h-4"></i>
+                <span>แลกของขวัญปีใหม่</span>
+            </button>
+            <button data-tab="members" class="tab-btn px-4 sm:px-6 py-2.5 rounded-2xl text-sm sm:text-base font-semibold flex items-center gap-2 transition bg-white/80 hover:bg-white text-[#8f5650] border border-[#edd2ce]">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>จัดการสมาชิก & รูป 3D</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: SPECIAL PRIZE LUCKY DRAW -->
+        <section id="tab-lucky" class="tab-panel space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+                <!-- Group filter & Sound Toggle -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#eadec7]">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs sm:text-sm font-medium text-[#7a6443]">กลุ่มที่จับ:</span>
+                        <select id="draw-group-filter" class="bg-[#faf6ee] border border-[#d9c5a0] rounded-xl px-3 py-1.5 text-sm font-medium text-[#544432] focus:outline-none focus:ring-2 focus:ring-[#b08d55]">
+                            <option value="all">ทั้งหมด (ผู้ใหญ่ + เด็ก)</option>
+                            <option value="adult">เฉพาะผู้ใหญ่</option>
+                            <option value="kid">เฉพาะเด็กๆ</option>
+                        </select>
+                        <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#6e5a3e] ml-2 cursor-pointer">
+                            <input type="checkbox" id="remove-winner-toggle" checked class="rounded border-amber-400 text-[#b08d55] focus:ring-[#b08d55]">
+                            <span>ตัดชื่อผู้ได้รางวัลออก</span>
+                        </label>
+                    </div>
+                    <button id="sound-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#faf6ee] border border-[#d9c5a0] text-xs sm:text-sm text-[#6e542a] hover:bg-amber-50 transition">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        <span id="sound-label">เสียง: เปิด</span>
+                    </button>
+                </div>
+
+                <!-- Prize Title Input -->
+                <div class="max-w-md mx-auto mb-6">
+                    <label class="block text-xs font-medium text-[#8c6d3f] mb-1">ชื่อของรางวัลพิเศษรอบนี้</label>
+                    <input type="text" id="prize-input" value="รางวัลพิเศษที่ 1 🎉" placeholder="เช่น ทองคำ, กระเช้าปีใหม่, เงินรางวัล..."
+                           class="w-full text-center font-semibold text-base sm:text-lg bg-white border-2 border-[#e3d2b3] focus:border-[#b08d55] rounded-2xl px-4 py-2 outline-none text-[#4a3b2c]">
+                </div>
+
+                <!-- 3D Character Spotlight Stage -->
+                <div class="relative py-6 px-4 rounded-3xl bg-gradient-to-b from-[#fbf7ef] to-[#f1e6d2] border border-[#e3d2b3] mb-6 min-h-[260px] flex flex-col items-center justify-center">
+                    <div id="spotlight-stage" class="flex flex-col items-center justify-center transition-all">
+                        <div id="spotlight-avatar-wrap" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white char-3d-badge flex items-center justify-center overflow-hidden mb-3 relative">
+                            <span id="spotlight-emoji" class="text-6xl sm:text-7xl select-none">🎁</span>
+                            <img id="spotlight-img" src="" alt="" class="w-full h-full object-cover hidden">
+                        </div>
+                        <div id="spotlight-name" class="text-2xl sm:text-4xl font-bold text-[#8c6d3f]">พร้อมแล้ว!</div>
+                        <div id="spotlight-sub" class="text-xs sm:text-sm text-[#7a6443] mt-1">กดปุ่มด้านล่างเพื่อเริ่มสุ่มผู้โชคดี</div>
+                    </div>
+                </div>
+
+                <!-- Spin Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="spin-btn" class="gold-btn text-white font-bold text-base sm:text-xl px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl flex items-center gap-2.5">
+                        <i data-lucide="dices" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                        <span>เริ่มจับรางวัลเลย!</span>
+                    </button>
+                    <button id="reset-pool-btn" class="px-4 py-3.5 rounded-2xl bg-white border border-[#d9c5a0] text-[#7a6443] hover:bg-amber-50 text-sm font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>รีเซ็ตรอบจับ</span>
+                    </button>
+                </div>
+
+                <!-- Remaining Count -->
+                <p class="text-xs sm:text-sm text-[#7a6443] mt-4">
+                    สมาชิกที่ยังไม่ได้รับรางวัลในกลุ่มนี้: <strong id="remaining-count" class="text-[#8c6d3f]">0</strong> คน
+                </p>
+            </div>
+
+            <!-- Winners History -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-[#6e542a] flex items-center gap-2">
+                        <i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>
+                        <span>รายชื่อผู้โชคดีที่ได้รับรางวัล</span>
+                    </h2>
+                    <button id="clear-history-btn" class="text-xs text-rose-600 hover:underline">ล้างประวัติ</button>
+                </div>
+                <div id="winners-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="col-span-full text-center py-6 text-sm text-[#9e8a6b]">ยังไม่มีผู้ได้รับรางวัลในขณะนี้</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: GIFT EXCHANGE MATCHING -->
+        <section id="tab-exchange" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-8">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <h2 class="text-2xl font-bold text-[#a8505e] flex items-center justify-center gap-2">
+                        <i data-lucide="gift" class="w-6 h-6"></i>
+                        <span>หมุนแลกของขวัญปีใหม่ (รอบละ 1 คน)</span>
+                    </h2>
+                    <p class="text-sm text-[#6b4249] mt-1">
+                        กดหมุนทีละคนเพื่อให้ทุกคนได้ลุ้นทีละรอบ ระบบจะไม่สุ่มให้ใครจับได้ของตัวเอง
+                    </p>
+                </div>
+
+                <!-- Exchange Group Selector -->
+                <div class="flex flex-wrap justify-center gap-3 mb-5">
+                    <button data-ex-group="adult" class="ex-group-btn active-ex px-5 py-2.5 rounded-2xl border-2 border-[#d97c88] bg-[#d97c88] text-white font-semibold text-sm flex items-center gap-2 transition">
+                        <span>👨👩 ผู้ใหญ่ (งบ 200 บาท)</span>
+                    </button>
+                    <button data-ex-group="kid" class="ex-group-btn px-5 py-2.5 rounded-2xl border-2 border-[#f2cfd5] bg-white text-[#a8505e] font-semibold text-sm flex items-center gap-2 transition hover:bg-rose-50">
+                        <span>👧🧒 เด็กๆ (งบ 100 บาท)</span>
+                    </button>
+                </div>
+
+                <!-- Current Turn / One-by-One Spinner Stage -->
+                <div class="relative py-6 px-4 rounded-3xl bg-gradient-to-b from-[#fff9fa] to-[#fcebef] border-2 border-[#f2cfd5] mb-6 text-center">
+                    <div class="text-xs font-semibold text-[#a8505e] mb-2">
+                        เหลือรอจับของขวัญ: <strong id="ex-remaining-count">0</strong> คน
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+                        <!-- Giver (Current Spinner) -->
+                        <div class="flex flex-col items-center">
+                            <div class="text-[11px] font-semibold text-[#a8505e] mb-1">คนหมุนรอบนี้</div>
+                            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white char-3d-badge flex items-center justify-center overflow-hidden mb-2">
+                                <span id="ex-giver-emoji" class="text-5xl select-none">🎁</span>
+                                <img id="ex-giver-img" src="" alt="" class="w-full h-full object-cover hidden">
+                            </div>
+                            <div id="ex-giver-name" class="font-bold text-lg text-[#4a2e33]">พร้อมหมุน!</div>
+                        </div>
+
+                        <div class="text-3xl text-[#d97c88] font-bold">➜</div>
+
+                        <!-- Receiver (Result) -->
+                        <div class="flex flex-col items-center">
+                            <div class="text-[11px] font-semibold text-emerald-700 mb-1">ได้ของขวัญของ</div>
+                            <div id="ex-receiver-wrap" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white char-3d-badge flex items-center justify-center overflow-hidden mb-2">
+                                <span id="ex-receiver-emoji" class="text-5xl select-none">❓</span>
+                                <img id="ex-receiver-img" src="" alt="" class="w-full h-full object-cover hidden">
+                            </div>
+                            <div id="ex-receiver-name" class="font-bold text-lg text-[#4a2e33]">รอลุ้น...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spin 1 Person Action Buttons -->
+                <div class="flex flex-wrap justify-center gap-3 mb-6">
+                    <button id="ex-spin-btn" class="gold-btn text-white font-bold px-8 py-3.5 rounded-2xl flex items-center gap-2 text-base sm:text-lg">
+                        <i data-lucide="dices" class="w-5 h-5"></i>
+                        <span>หมุนหาของขวัญ (รอบละ 1 คน)</span>
+                    </button>
+                    <button id="ex-reset-btn" class="px-5 py-3.5 rounded-2xl bg-white border border-[#f2cfd5] text-[#a8505e] hover:bg-rose-50 text-sm font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>เริ่มจับรอบใหม่</span>
+                    </button>
+                </div>
+
+                <!-- Exchange Results History -->
+                <h3 class="text-sm font-bold text-[#a8505e] mb-3 flex items-center gap-1.5">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i>
+                    <span>ผลการจับคู่ของขวัญที่ออกแล้ว</span>
+                </h3>
+                <div id="exchange-results" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="col-span-full text-center py-6 text-sm text-[#a67b82] bg-[#fff9fa] rounded-2xl border border-dashed border-[#f2cfd5]">
+                        ยังไม่มีผลการจับคู่ กดปุ่ม “หมุนหาของขวัญ (รอบละ 1 คน)” เพื่อเริ่มได้เลย
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MANAGE MEMBERS & 3D AVATARS -->
+        <section id="tab-members" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-[#8c6d3f]">จัดการสมาชิกในครอบครัว & ตัวการ์ตูน 3D</h2>
+                        <p class="text-xs sm:text-sm text-[#6e5a3e]">
+                            เพิ่มชื่อสมาชิก แก้ไขกลุ่ม หรืออัปโหลดรูปการ์ตูน 3 มิติของแต่ละคนได้เอง (บันทึกอัตโนมัติในเครื่อง)
+                        </p>
+                    </div>
+                    <button id="reset-default-members-btn" class="text-xs px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100">
+                        คืนค่าตัวอย่าง
+                    </button>
+                </div>
+
+                <!-- Add New Member Form -->
+                <form id="add-member-form" class="bg-[#faf6ee] border border-[#e3d2b3] rounded-2xl p-4 mb-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs font-medium text-[#7a6443] mb-1">ชื่อสมาชิก</label>
+                            <input type="text" id="new-member-name" required placeholder="เช่น ลุงเษม, ป้านิด, น้องต้น..."
+                                   class="w-full bg-white border border-[#d9c5a0] rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#d97c88]">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-medium text-[#7a6443] mb-1">กลุ่ม</label>
+                            <select id="new-member-group" class="w-full bg-white border border-[#d9c5a0] rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#d97c88]">
+                                <option value="adult">ผู้ใหญ่ (200 บ.)</option>
+                                <option value="kid">เด็กๆ (100 บ.)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-medium text-[#7a6443] mb-1">อัปโหลดรูป 3D (ถ้ามี)</label>
+                            <input type="file" id="new-member-img" accept="image/*"
+                                   class="w-full text-xs text-[#6e5a3e] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#fbdde2] file:text-[#a8505e]">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full gold-btn text-white font-semibold py-2 rounded-xl text-sm flex items-center justify-center gap-1">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>เพิ่ม</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3D Avatar / Emoji Picker with Live Preview -->
+                    <div class="pt-3 border-t border-[#eadec7] flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="w-12 h-12 rounded-full bg-white border-2 border-[#e3d2b3] shadow flex items-center justify-center overflow-hidden">
+                                <span id="new-avatar-preview-emoji" class="text-2xl select-none">🧑🏻</span>
+                                <img id="new-avatar-preview-img" src="" alt="" class="w-full h-full object-cover hidden">
+                            </div>
+                            <span class="text-xs font-medium text-[#7a6443]">เลือกรูปตัวการ์ตูน 3D:</span>
+                        </div>
+                        <div class="flex flex-col gap-2 w-full">
+                            <div id="custom-3d-picker" class="flex flex-wrap gap-2">
+                                <!-- Custom 3D-style SVG Avatars generated by JS -->
+                            </div>
+                            <div id="emoji-picker" class="flex flex-wrap gap-1.5">
+                                <!-- Emoji picker generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Members Grid -->
+                <div id="members-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Footer Message -->
+        <footer class="text-center mt-10 text-xs sm:text-sm text-[#7a6443] space-y-1">
+            <p>🥰 ปีใหม่นี้มาสร้างเสียงหัวเราะ เติมเต็มความสุข และเก็บความทรงจำดี ๆ ร่วมกันนะคะ</p>
+            <p class="font-medium text-[#8c6d3f]">เพราะความสุขของปีใหม่ คือการได้อยู่พร้อมหน้ากับครอบครัว ❤️ แล้วพบกันนะคะทุกคน! 🎉</p>
+        </footer>
+    </main>
+
+    <!-- Winner Celebration Modal (replaces alert()) -->
+    <div id="winner-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-[#fffdf9] border-2 border-[#e3d2b3] rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="text-amber-500 text-sm font-bold tracking-widest uppercase mb-1">🎉 ขอแสดงความยินดีด้วย 🎉</div>
+            <div id="modal-prize" class="text-lg font-bold text-[#8c6d3f] mb-4">รางวัลพิเศษ</div>
+            <div class="w-36 h-36 mx-auto rounded-full bg-[#faf6ee] char-3d-badge char-3d-active flex items-center justify-center overflow-hidden mb-4">
+                <span id="modal-emoji" class="text-6xl">🥳</span>
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover hidden">
+            </div>
+            <div id="modal-name" class="text-3xl font-bold text-[#3d352e] mb-1">ชื่อผู้โชคดี</div>
+            <div id="modal-group" class="text-sm text-[#7a6443] mb-6">กลุ่ม</div>
+            <button id="close-modal-btn" class="gold-btn text-white font-bold px-8 py-3 rounded-2xl w-full text-base">
+                รับรางวัลเลย! 👏
+            </button>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Message Box -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#3d352e] text-white text-sm px-5 py-2.5 rounded-2xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        แจ้งเตือน
+    </div>
+
+    <script>
+        // ===========================
+        // 1. Default Data & State
+        // ===========================
+        const STORAGE_KEY = 'hny2027_family_laddarom_v2';
+        const DEFAULT_MEMBERS = [
+            { id: 'm1', name: 'ลุงเษม', group: 'adult', emoji: '👴🏻', img: '' },
+            { id: 'm2', name: 'ป้าแดง', group: 'adult', emoji: '👵🏻', img: '' },
+            { id: 'm3', name: 'ตา/คุณอา', group: 'adult', emoji: '👴🏽', img: '' },
+            { id: 'm4', name: 'คุณแม่ (เสื้อน้ำตาล)', group: 'adult', emoji: '👩🏻', img: '' },
+            { id: 'm5', name: 'พี่เสื้อลายทาง', group: 'adult', emoji: '🧑🏻', img: '' },
+            { id: 'm6', name: 'พี่สาว (ชุดดำ)', group: 'adult', emoji: '👩🏻‍🦱', img: '' },
+            { id: 'm7', name: 'พี่สาว (เสื้อครีม)', group: 'adult', emoji: '👩🏻', img: '' },
+            { id: 'm8', name: 'พี่ชาย (เสื้อเทา)', group: 'adult', emoji: '👨🏻', img: '' },
+            { id: 'm9', name: 'คุณน้า (ชุดชมพู)', group: 'adult', emoji: '👩🏻‍🦰', img: '' },
+            { id: 'k1', name: 'น้องหนูดี', group: 'kid', emoji: '👧🏻', img: '' },
+            { id: 'k2', name: 'น้องตัวเล็ก (ชุดขาว)', group: 'kid', emoji: '🧒🏻', img: '' },
+            { id: 'k3', name: 'น้องพี่สาว (กางเกงยีนส์)', group: 'kid', emoji: '👧🏻', img: '' },
+            { id: 'k4', name: 'น้องคนเล็ก (ชุดชมพู)', group: 'kid', emoji: '👶🏻', img: '' }
+        ];
+
+        let state = {
+            members: [...DEFAULT_MEMBERS],
+            winners: [],
+            excludedIds: [],
+            houseImg: '',
+            soundEnabled: true,
+            isSpinning: false,
+            exchangeGroup: 'adult'
+        };
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed.members) && parsed.members.length > 0) state.members = parsed.members;
+                if (Array.isArray(parsed.winners)) state.winners = parsed.winners;
+                if (Array.isArray(parsed.excludedIds)) state.excludedIds = parsed.excludedIds;
+                if (parsed.houseImg) state.houseImg = parsed.houseImg;
+            }
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    members: state.members,
+                    winners: state.winners,
+                    excludedIds: state.excludedIds,
+                    houseImg: state.houseImg
+                }));
+            } catch (e) {}
+        }
+
+        // ===========================
+        // 2. Audio (Tone.js)
+        // ===========================
+        let tickSynth = null;
+        let winSynth = null;
+        function initAudio() {
+            if (!tickSynth && window.Tone) {
+                tickSynth = new Tone.MembraneSynth({ volume: -10 }).toDestination();
+                winSynth = new Tone.PolySynth(Tone.Synth, {
+                    volume: -8,
+                    oscillator: { type: 'triangle' }
+                }).toDestination();
+            }
+        }
+
+        // ===========================
+        // 3. Canvas: Falling Snowflakes, Shooting Stars & Confetti
+        // ===========================
+        const snowCanvas = document.getElementById('snow-canvas');
+        const sCtx = snowCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let snowflakes = [];
+        let shootingStars = [];
+        let confettiPieces = [];
+
+        function initSnow() {
+            snowflakes = [];
+            const count = Math.min(75, Math.floor(window.innerWidth / 16));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    size: 14 + Math.random() * 20,
+                    isCrystal: Math.random() > 0.35,
+                    vy: 0.7 + Math.random() * 1.5,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.02,
+                    opacity: 0.55 + Math.random() * 0.45
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            if (shootingStars.length < 2 && Math.random() < 0.012) {
+                shootingStars.push({
+                    x: Math.random() * snowCanvas.width * 0.85,
+                    y: Math.random() * snowCanvas.height * 0.35,
+                    len: 70 + Math.random() * 90,
+                    speed: 7 + Math.random() * 6,
+                    opacity: 1
+                });
+            }
+        }
+
+        // ===========================
+        // 9. Gift Exchange One-by-One Spinner (Chain Mode)
+        // ===========================
+        let exState = {
+            adult: { pairs: [], usedGivers: [], usedReceivers: [], currentSpinnerId: null, firstSpinnerId: null },
+            kid: { pairs: [], usedGivers: [], usedReceivers: [], currentSpinnerId: null, firstSpinnerId: null },
+            isSpinning: false
+        };
+
+        function getCurrentExData() {
+            return exState[state.exchangeGroup];
+        }
+
+        function getNextSpinner(groupMembers, data) {
+            if (groupMembers.length === 0) return null;
+            if (data.usedGivers.length >= groupMembers.length) return null;
+            if (data.currentSpinnerId) {
+                const found = groupMembers.find(m => m.id === data.currentSpinnerId && !data.usedGivers.includes(m.id));
+                if (found) return found;
+            }
+            return groupMembers.find(m => !data.usedGivers.includes(m.id)) || null;
+        }
+
+        function updateExchangeUI() {
+            const groupMembers = state.members.filter(m => m.group === state.exchangeGroup);
+            const data = getCurrentExData();
+            const remainingGivers = groupMembers.filter(m => !data.usedGivers.includes(m.id));
+            document.getElementById('ex-remaining-count').textContent = remainingGivers.length;
+
+            // Preview current/next spinner if not spinning
+            if (!exState.isSpinning) {
+                const nextGiver = getNextSpinner(groupMembers, data);
+                if (nextGiver) {
+                    setAvatarDisplay(document.getElementById('ex-giver-img'), document.getElementById('ex-giver-emoji'), nextGiver);
+                    document.getElementById('ex-giver-name').textContent = nextGiver.name;
+                } else if (groupMembers.length >= 2) {
+                    setAvatarDisplay(document.getElementById('ex-giver-img'), document.getElementById('ex-giver-emoji'), null);
+                    document.getElementById('ex-giver-name').textContent = 'จับครบทุกคนแล้ว!';
+                } else {
+                    setAvatarDisplay(document.getElementById('ex-giver-img'), document.getElementById('ex-giver-emoji'), null);
+                    document.getElementById('ex-giver-name').textContent = 'สมาชิกไม่พอ';
+                }
+            }
+
+            const container = document.getElementById('exchange-results');
+            if (data.pairs.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-[#a67b82] bg-[#fff9fa] rounded-2xl border border-dashed border-[#f2cfd5]">
+                    ยังไม่มีผลการจับคู่ กดปุ่ม “หมุนหาของขวัญ (รอบละ 1 คน)” เพื่อเริ่มได้เลย
+                </div>`;
+                return;
+            }
+            container.innerHTML = data.pairs.map((pair, idx) => `
+                <div class="bg-[#fff9fa] border border-[#f2cfd5] rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div class="w-11 h-11 rounded-full bg-white border-2 border-[#f2cfd5] flex items-center justify-center overflow-hidden shrink-0">
+                            ${pair.giver.img ? `<img src="${pair.giver.img}" class="w-full h-full object-cover">` : `<span class="text-2xl">${pair.giver.emoji}</span>`}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[10px] text-[#a8505e] font-medium">รอบที่ ${data.pairs.length - idx} • คนหมุน</div>
+                            <div class="font-bold text-sm text-[#4a2e33] truncate">${pair.giver.name}</div>
+                        </div>
+                    </div>
+                    <div class="text-[#d97c88] font-bold text-lg px-1 shrink-0">🎁 ➜</div>
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1 justify-end text-right">
+                        <div class="min-w-0">
+                            <div class="text-[10px] text-emerald-700 font-medium">ได้ของขวัญของ</div>
+                            <div class="font-bold text-sm text-[#4a2e33] truncate">${pair.receiver.name}</div>
+                        </div>
+                        <div class="w-11 h-11 rounded-full bg-white border-2 border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
+                            ${pair.receiver.img ? `<img src="${pair.receiver.img}" class="w-full h-full object-cover">` : `<span class="text-2xl">${pair.receiver.emoji}</span>`}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.ex-group-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (exState.isSpinning) return;
+                document.querySelectorAll('.ex-group-btn').forEach(b => {
+                    b.classList.remove('bg-[#d97c88]', 'text-white', 'border-[#d97c88]');
+                    b.classList.add('bg-white', 'text-[#a8505e]', 'border-[#f2cfd5]');
+                });
+                btn.classList.add('bg-[#d97c88]', 'text-white', 'border-[#d97c88]');
+                btn.classList.remove('bg-white', 'text-[#a8505e]', 'border-[#f2cfd5]');
+                state.exchangeGroup = btn.dataset.exGroup;
+                document.getElementById('ex-receiver-name').textContent = 'รอลุ้น...';
+                setAvatarDisplay(document.getElementById('ex-receiver-img'), document.getElementById('ex-receiver-emoji'), null);
+                updateExchangeUI();
+            });
+        });
+
+        document.getElementById('ex-reset-btn').addEventListener('click', () => {
+            if (exState.isSpinning) return;
+            exState[state.exchangeGroup] = { pairs: [], usedGivers: [], usedReceivers: [], currentSpinnerId: null, firstSpinnerId: null };
+            document.getElementById('ex-receiver-name').textContent = 'รอลุ้น...';
+            document.getElementById('ex-receiver-emoji').textContent = '❓';
+            document.getElementById('ex-receiver-img').classList.add('hidden');
+            document.getElementById('ex-receiver-emoji').classList.remove('hidden');
+            updateExchangeUI();
+            showToast('รีเซ็ตรอบแลกของขวัญเรียบร้อย');
+        });
+
+        document.getElementById('ex-spin-btn').addEventListener('click', () => {
+            if (exState.isSpinning) return;
+            const groupMembers = state.members.filter(m => m.group === state.exchangeGroup);
+            const data = getCurrentExData();
+            if (groupMembers.length < 2) {
+                showToast('ต้องมีสมาชิกในกลุ่มนี้อย่างน้อย 2 คน');
+                return;
+            }
+            const remainingGivers = groupMembers.filter(m => !data.usedGivers.includes(m.id));
+            if (remainingGivers.length === 0) {
+                showToast('จับคู่ครบทุกคนในกลุ่มนี้แล้ว กด "เริ่มจับรอบใหม่" ได้เลย');
+                return;
+            }
+
+            const giver = getNextSpinner(groupMembers, data);
+            if (!data.firstSpinnerId) {
+                data.firstSpinnerId = giver.id;
+            }
+
+            let candidateReceivers;
+            if (remainingGivers.length === 1) {
+                // Last person automatically gets the first spinner's gift to close the chain
+                const firstMember = groupMembers.find(m => m.id === data.firstSpinnerId);
+                candidateReceivers = firstMember ? [firstMember] : groupMembers.filter(m => m.id !== giver.id);
+            } else {
+                // Must draw someone who hasn't spun yet (and not the first spinner or self)
+                candidateReceivers = groupMembers.filter(m =>
+                    !data.usedReceivers.includes(m.id) &&
+                    !data.usedGivers.includes(m.id) &&
+                    m.id !== giver.id &&
+                    m.id !== data.firstSpinnerId
+                );
+                if (candidateReceivers.length === 0) {
+                    candidateReceivers = groupMembers.filter(m => !data.usedReceivers.includes(m.id) && m.id !== giver.id);
+                }
+            }
+
+            const finalReceiver = candidateReceivers[Math.floor(Math.random() * candidateReceivers.length)];
+            const spinPool = groupMembers.filter(m => m.id !== giver.id);
+
+            exState.isSpinning = true;
+            const spinBtn = document.getElementById('ex-spin-btn');
+            spinBtn.disabled = true;
+            const recWrap = document.getElementById('ex-receiver-wrap');
+            const recImg = document.getElementById('ex-receiver-img');
+            const recEmoji = document.getElementById('ex-receiver-emoji');
+            const recName = document.getElementById('ex-receiver-name');
+            recWrap.classList.add('char-3d-active');
+
+            const totalSteps = 22;
+            let step = 0;
+
+            function runExStep() {
+                step++;
+                const isLast = step >= totalSteps;
+                const current = isLast ? finalReceiver : spinPool[Math.floor(Math.random() * spinPool.length)];
+                setAvatarDisplay(recImg, recEmoji, current);
+                recName.textContent = current.name;
+
+                if (!isLast) {
+                    playTick();
+                    const delay = 55 + Math.pow(step / totalSteps, 2.3) * 240;
+                    setTimeout(runExStep, delay);
+                } else {
+                    data.usedGivers.push(giver.id);
+                    data.usedReceivers.push(finalReceiver.id);
+                    data.pairs.unshift({ giver, receiver: finalReceiver });
+                    // The person who was drawn becomes the next spinner!
+                    data.currentSpinnerId = finalReceiver.id;
+
+                    playWinFanfare();
+                    launchConfetti();
+                    recWrap.classList.remove('char-3d-active');
+                    exState.isSpinning = false;
+                    spinBtn.disabled = false;
+                    updateExchangeUI();
+                    showToast(`${giver.name} ➜ ได้ของขวัญของ ${finalReceiver.name} 🎉`);
+                }
+            }
+
+            runExStep();
+        });
+
+        function updateSnow() {
+            sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+            // Draw snowflakes (soft orbs + crystal ❄)
+            snowflakes.forEach(f => {
+                f.y += f.vy;
+                f.x += f.vx;
+                f.rot += f.vrot;
+                if (f.y > snowCanvas.height + 20) {
+                    f.y = -15;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 20) f.x = -15;
+                if (f.x < -20) f.x = snowCanvas.width + 15;
+
+                sCtx.save();
+                sCtx.translate(f.x, f.y);
+                sCtx.rotate(f.rot);
+                sCtx.globalAlpha = f.opacity;
+                if (f.isCrystal) {
+                    sCtx.font = `${f.size}px sans-serif`;
+                    sCtx.textAlign = 'center';
+                    sCtx.textBaseline = 'middle';
+                    sCtx.fillStyle = '#ffffff';
+                    sCtx.shadowColor = 'rgba(217, 124, 136, 0.65)';
+                    sCtx.shadowBlur = 6;
+                    sCtx.fillText('❄', 0, 0);
+                } else {
+                    sCtx.beginPath();
+                    sCtx.arc(0, 0, f.size * 0.25, 0, Math.PI * 2);
+                    sCtx.fillStyle = '#ffffff';
+                    sCtx.shadowColor = 'rgba(242, 156, 166, 0.6)';
+                    sCtx.shadowBlur = 4;
+                    sCtx.fill();
+                }
+                sCtx.restore();
+            });
+
+            // Spawn & draw shooting stars
+            spawnShootingStar();
+            shootingStars.forEach((star, idx) => {
+                star.x += star.speed;
+                star.y += star.speed * 0.55;
+                star.opacity -= 0.016;
+
+                const grad = sCtx.createLinearGradient(
+                    star.x, star.y,
+                    star.x - star.len, star.y - star.len * 0.55
+                );
+                grad.addColorStop(0, `rgba(255, 255, 255, ${star.opacity})`);
+                grad.addColorStop(0.35, `rgba(251, 207, 216, ${star.opacity * 0.85})`);
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                sCtx.save();
+                sCtx.beginPath();
+                sCtx.moveTo(star.x, star.y);
+                sCtx.lineTo(star.x - star.len, star.y - star.len * 0.55);
+                sCtx.strokeStyle = grad;
+                sCtx.lineWidth = 2.5;
+                sCtx.lineCap = 'round';
+                sCtx.stroke();
+
+                sCtx.beginPath();
+                sCtx.arc(star.x, star.y, 2.5, 0, Math.PI * 2);
+                sCtx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                sCtx.shadowColor = '#f29ca6';
+                sCtx.shadowBlur = 10;
+                sCtx.fill();
+                sCtx.restore();
+
+                if (star.opacity <= 0 || star.x > snowCanvas.width + 100 || star.y > snowCanvas.height + 100) {
+                    shootingStars.splice(idx, 1);
+                }
+            });
+
+            requestAnimationFrame(updateSnow);
+        }
+
+        function resizeCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initSnow();
+        });
+        resizeCanvas();
+        initSnow();
+
+        function playTick() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                tickSynth.triggerAttackRelease('G4', '32n');
+            } catch (e) {}
+        }
+
+        function playWinFanfare() {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                winSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                winSynth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.14);
+                winSynth.triggerAttackRelease(['E5', 'G#5', 'B5', 'E6'], '2n', now + 0.28);
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const colors = ['#d97c88', '#f7cfd6', '#f29ca6', '#ffe4e6', '#fbbf24', '#ffffff'];
+            for (let i = 0; i < 110; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    size: 6 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: 3 + Math.random() * 5,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function updateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiPieces.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                cCtx.restore();
+                if (p.y > confettiCanvas.height + 40) confettiPieces.splice(idx, 1);
+            });
+            requestAnimationFrame(updateConfetti);
+        }
+
+        // ===========================
+        // 4. Helper Functions
+        // ===========================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+        }
+
+        function getGroupLabel(group) {
+            return group === 'adult' ? 'ผู้ใหญ่ (200 บ.)' : 'เด็กๆ (100 บ.)';
+        }
+
+        function setAvatarDisplay(imgEl, emojiEl, member) {
+            if (member && member.img) {
+                imgEl.src = member.img;
+                imgEl.classList.remove('hidden');
+                emojiEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                emojiEl.classList.remove('hidden');
+                emojiEl.textContent = member ? member.emoji : '🎁';
+            }
+        }
+
+        function getEligibleMembers() {
+            const filter = document.getElementById('draw-group-filter').value;
+            const removeWinner = document.getElementById('remove-winner-toggle').checked;
+            return state.members.filter(m => {
+                const matchGroup = filter === 'all' || m.group === filter;
+                const notExcluded = !removeWinner || !state.excludedIds.includes(m.id);
+                return matchGroup && notExcluded;
+            });
+        }
+
+        // ===========================
+        // 5. Render UI Sections
+        // ===========================
+        function updateRemainingCount() {
+            document.getElementById('remaining-count').textContent = getEligibleMembers().length;
+        }
+
+        function renderWinners() {
+            const list = document.getElementById('winners-list');
+            if (state.winners.length === 0) {
+                list.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-[#9e8a6b]">ยังไม่มีผู้ได้รับรางวัลในขณะนี้</div>`;
+                return;
+            }
+            list.innerHTML = state.winners.map((w, i) => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#faf6ee] border border-[#e3d2b3]">
+                    <div class="w-12 h-12 rounded-full bg-white border-2 border-[#e3d2b3] flex items-center justify-center overflow-hidden shrink-0">
+                        ${w.img ? `<img src="${w.img}" class="w-full h-full object-cover">` : `<span class="text-2xl">${w.emoji}</span>`}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-amber-700 truncate">#${state.winners.length - i} • ${w.prize}</div>
+                        <div class="font-bold text-[#3d352e] truncate">${w.name}</div>
+                        <div class="text-[11px] text-[#7a6443]">${getGroupLabel(w.group)} • ${w.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMembers() {
+            const grid = document.getElementById('members-grid');
+            if (state.members.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-[#9e8a6b]">ยังไม่มีสมาชิก กรุณาเพิ่มสมาชิกด้านบน</div>`;
+                return;
+            }
+            grid.innerHTML = state.members.map(m => `
+                <div class="bg-[#faf6ee] border border-[#e3d2b3] rounded-2xl p-3 flex flex-col items-center text-center relative group">
+                    <button onclick="deleteMember('${m.id}')" title="ลบสมาชิก"
+                            class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 text-rose-500 hover:bg-rose-500 hover:text-white flex items-center justify-center text-xs shadow transition">
+                        ✕
+                    </button>
+                    <label class="cursor-pointer relative w-20 h-20 rounded-full bg-white border-2 border-[#e3d2b3] shadow flex items-center justify-center overflow-hidden mb-2 hover:border-[#b08d55] transition">
+                        ${m.img ? `<img src="${m.img}" class="w-full h-full object-cover">` : `<span class="text-4xl">${m.emoji}</span>`}
+                        <span class="absolute inset-0 bg-black/40 text-white text-[10px] font-medium flex items-center justify-center opacity-0 hover:opacity-100 transition">เปลี่ยนรูป 3D</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="updateMemberImage('${m.id}', this)">
+                    </label>
+                    <div class="font-bold text-sm text-[#3d352e] truncate w-full">${m.name}</div>
+                    <span class="mt-1 text-[10px] px-2 py-0.5 rounded-full font-medium ${m.group === 'adult' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                        ${getGroupLabel(m.group)}
+                    </span>
+                </div>
+            `).join('');
+            updateRemainingCount();
+        }
+
+        // ===========================
+        // 6. Member Management Actions
+        // ===========================
+        const CUSTOM_3D_AVATARS = [
+            {
+                id: 'f-long-layer',
+                label: 'ผู้หญิงผมยาวเลเยอร์ หน้าม้าสีน้ำตาล',
+                url: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg1" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff0f3"/><stop offset="100%" stop-color="#f5c6d0"/></radialGradient><radialGradient id="skin1" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe7d6"/><stop offset="100%" stop-color="#f3c3a6"/></radialGradient><linearGradient id="hair1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5a3c"/><stop offset="50%" stop-color="#6b3e26"/><stop offset="100%" stop-color="#4a2817"/></linearGradient></defs><circle cx="60" cy="60" r="60" fill="url(#bg1)"/><path d="M22 52 C18 78, 22 104, 34 114 L86 114 C98 104, 102 78, 98 52 C94 26, 78 16, 60 16 C42 16, 26 26, 22 52Z" fill="url(#hair1)"/><path d="M28 72 C24 88, 30 100, 38 104" stroke="#a06d4d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 72 C96 88, 90 100, 82 104" stroke="#a06d4d" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="112" rx="28" ry="18" fill="#e58c9b"/><path d="M52 84 L68 84 L68 98 L52 98 Z" fill="#f3c3a6"/><ellipse cx="60" cy="62" rx="27" ry="29" fill="url(#skin1)"/><path d="M31 54 C32 32, 46 21, 60 21 C74 21, 88 32, 89 54 C84 44, 77 40, 70 43 C65 39, 55 39, 50 43 C43 40, 36 44, 31 54Z" fill="url(#hair1)"/><path d="M38 45 C42 36, 48 36, 51 45 M52 44 C56 34, 64 34, 68 44 M69 45 C72 36, 78 36, 82 45" stroke="#9e6a47" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M30 58 C27 72, 30 82, 37 88 C35 76, 35 66, 37 56Z" fill="url(#hair1)"/><path d="M90 58 C93 72, 90 82, 83 88 C85 76, 85 66, 83 56Z" fill="url(#hair1)"/><ellipse cx="48" cy="63" rx="3.8" ry="4.5" fill="#2d1e17"/><ellipse cx="72" cy="63" rx="3.8" ry="4.5" fill="#2d1e17"/><circle cx="49.5" cy="61.2" r="1.4" fill="#fff"/><circle cx="73.5" cy="61.2" r="1.4" fill="#fff"/><ellipse cx="41" cy="70" rx="5.5" ry="3" fill="#f7a1ad" opacity="0.7"/><ellipse cx="79" cy="70" rx="5.5" ry="3" fill="#f7a1ad" opacity="0.7"/><path d="M53 75 Q60 82 67 75" stroke="#c05c68" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`)
+            },
+            {
+                id: 'f-bob',
+                label: 'ผู้หญิงผมสั้นบ๊อบ',
+                url: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg2" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fdf2f8"/><stop offset="100%" stop-color="#f9c8d9"/></radialGradient><radialGradient id="skin2" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe8d8"/><stop offset="100%" stop-color="#f4c2a4"/></radialGradient><linearGradient id="hair2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3c2a21"/><stop offset="100%" stop-color="#1e1511"/></linearGradient></defs><circle cx="60" cy="60" r="60" fill="url(#bg2)"/><ellipse cx="60" cy="112" rx="28" ry="18" fill="#d97c88"/><path d="M52 84 L68 84 L68 98 L52 98 Z" fill="#f4c2a4"/><path d="M24 58 C22 30, 38 18, 60 18 C82 18, 98 30, 96 58 C95 76, 89 86, 80 88 L40 88 C31 86, 25 76, 24 58Z" fill="url(#hair2)"/><ellipse cx="60" cy="62" rx="26" ry="27" fill="url(#skin2)"/><path d="M32 52 C33 31, 46 21, 60 21 C74 21, 87 31, 88 52 C80 42, 70 39, 60 39 C50 39, 40 42, 32 52Z" fill="url(#hair2)"/><path d="M30 56 C29 70, 33 82, 41 86 C37 76, 36 66, 37 54Z" fill="url(#hair2)"/><path d="M90 56 C91 70, 87 82, 79 86 C83 76, 84 66, 83 54Z" fill="url(#hair2)"/><ellipse cx="48" cy="63" rx="3.8" ry="4.5" fill="#231815"/><ellipse cx="72" cy="63" rx="3.8" ry="4.5" fill="#231815"/><circle cx="49.5" cy="61.2" r="1.4" fill="#fff"/><circle cx="73.5" cy="61.2" r="1.4" fill="#fff"/><ellipse cx="41" cy="70" rx="5.5" ry="3" fill="#f79eb1" opacity="0.7"/><ellipse cx="79" cy="70" rx="5.5" ry="3" fill="#f79eb1" opacity="0.7"/><path d="M53 74 Q60 81 67 74" stroke="#b85a68" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`)
+            },
+            {
+                id: 'f-shoulder',
+                label: 'ผู้หญิงผมสั้นประบ่า',
+                url: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg3" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff7ed"/><stop offset="100%" stop-color="#fbd5c5"/></radialGradient><radialGradient id="skin3" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe7d6"/><stop offset="100%" stop-color="#f2bfa0"/></radialGradient><linearGradient id="hair3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5c3a28"/><stop offset="100%" stop-color="#362015"/></linearGradient></defs><circle cx="60" cy="60" r="60" fill="url(#bg3)"/><path d="M23 56 C20 76, 26 96, 36 104 L84 104 C94 96, 100 76, 97 56 C94 28, 79 17, 60 17 C41 17, 26 28, 23 56Z" fill="url(#hair3)"/><ellipse cx="60" cy="112" rx="28" ry="18" fill="#c97b84"/><path d="M52 84 L68 84 L68 98 L52 98 Z" fill="#f2bfa0"/><ellipse cx="60" cy="61" rx="26" ry="28" fill="url(#skin3)"/><path d="M32 52 C34 30, 47 21, 60 21 C73 21, 86 30, 88 52 C81 43, 72 38, 60 39 C50 40, 41 44, 32 52Z" fill="url(#hair3)"/><path d="M31 58 C29 74, 34 90, 43 97 C37 85, 36 70, 38 56Z" fill="url(#hair3)"/><path d="M89 58 C91 74, 86 90, 77 97 C83 85, 84 70, 82 56Z" fill="url(#hair3)"/><ellipse cx="48" cy="62" rx="3.8" ry="4.5" fill="#231815"/><ellipse cx="72" cy="62" rx="3.8" ry="4.5" fill="#231815"/><circle cx="49.5" cy="60.2" r="1.4" fill="#fff"/><circle cx="73.5" cy="60.2" r="1.4" fill="#fff"/><ellipse cx="41" cy="69" rx="5.5" ry="3" fill="#f5a3ad" opacity="0.68"/><ellipse cx="79" cy="69" rx="5.5" ry="3" fill="#f5a3ad" opacity="0.68"/><path d="M53 74 Q60 80 67 74" stroke="#b55966" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`)
+            },
+            {
+                id: 'm-glasses',
+                label: 'ผู้ชายผมสั้นใส่แว่นตา',
+                url: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg4" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#eff6ff"/><stop offset="100%" stop-color="#cfe2f7"/></radialGradient><radialGradient id="skin4" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe6d5"/><stop offset="100%" stop-color="#efb997"/></radialGradient><linearGradient id="hair4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs><circle cx="60" cy="60" r="60" fill="url(#bg4)"/><ellipse cx="60" cy="112" rx="30" ry="19" fill="#4b6584"/><path d="M52 84 L68 84 L68 98 L52 98 Z" fill="#efb997"/><circle cx="32" cy="62" r="7" fill="#efb997"/><circle cx="88" cy="62" r="7" fill="#efb997"/><ellipse cx="60" cy="61" rx="27" ry="29" fill="url(#skin4)"/><path d="M31 54 C30 30, 44 19, 60 19 C76 19, 90 30, 89 54 C87 43, 81 36, 72 35 C63 34, 52 36, 42 39 C36 41, 32 47, 31 54Z" fill="url(#hair4)"/><rect x="37" y="54" width="19" height="14" rx="5" fill="rgba(255,255,255,0.28)" stroke="#1f2937" stroke-width="2.6"/><rect x="64" y="54" width="19" height="14" rx="5" fill="rgba(255,255,255,0.28)" stroke="#1f2937" stroke-width="2.6"/><line x1="56" y1="60" x2="64" y2="60" stroke="#1f2937" stroke-width="2.6"/><line x1="33" y1="59" x2="37" y2="59" stroke="#1f2937" stroke-width="2.4"/><line x1="83" y1="59" x2="87" y2="59" stroke="#1f2937" stroke-width="2.4"/><ellipse cx="46.5" cy="61" rx="3.2" ry="3.8" fill="#1f2937"/><ellipse cx="73.5" cy="61" rx="3.2" ry="3.8" fill="#1f2937"/><circle cx="47.8" cy="59.6" r="1.2" fill="#fff"/><circle cx="74.8" cy="59.6" r="1.2" fill="#fff"/><path d="M52 75 Q60 81 68 75" stroke="#a65b4c" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`)
+            },
+            {
+                id: 'f-short-glasses',
+                label: 'ผู้หญิงผมสั้นใส่แว่นตา',
+                url: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg5" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fdf4ff"/><stop offset="100%" stop-color="#f3d1f4"/></radialGradient><radialGradient id="skin5" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe7d6"/><stop offset="100%" stop-color="#f3c1a2"/></radialGradient><linearGradient id="hair5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4a3123"/><stop offset="100%" stop-color="#261710"/></linearGradient></defs><circle cx="60" cy="60" r="60" fill="url(#bg5)"/><ellipse cx="60" cy="112" rx="28" ry="18" fill="#c084a6"/><path d="M52 84 L68 84 L68 98 L52 98 Z" fill="#f3c1a2"/><path d="M26 57 C24 31, 39 19, 60 19 C81 19, 96 31, 94 57 C93 74, 87 82, 79 84 L41 84 C33 82, 27 74, 26 57Z" fill="url(#hair5)"/><ellipse cx="60" cy="61" rx="26" ry="27" fill="url(#skin5)"/><path d="M32 52 C33 31, 46 21, 60 21 C74 21, 87 31, 88 52 C80 42, 70 39, 60 39 C50 39, 40 42, 32 52Z" fill="url(#hair5)"/><path d="M30 56 C29 69, 33 80, 41 84 C37 74, 36 65, 37 54Z" fill="url(#hair5)"/><path d="M90 56 C91 69, 87 80, 79 84 C83 74, 84 65, 83 54Z" fill="url(#hair5)"/><circle cx="46.5" cy="61" r="9.5" fill="rgba(255,255,255,0.28)" stroke="#7c3a58" stroke-width="2.5"/><circle cx="73.5" cy="61" r="9.5" fill="rgba(255,255,255,0.28)" stroke="#7c3a58" stroke-width="2.5"/><line x1="56" y1="61" x2="64" y2="61" stroke="#7c3a58" stroke-width="2.4"/><line x1="33" y1="60" x2="37" y2="60" stroke="#7c3a58" stroke-width="2.2"/><line x1="83" y1="60" x2="87" y2="60" stroke="#7c3a58" stroke-width="2.2"/><ellipse cx="46.5" cy="61" rx="3.4" ry="4" fill="#231815"/><ellipse cx="73.5" cy="61" rx="3.4" ry="4" fill="#231815"/><circle cx="48" cy="59.4" r="1.3" fill="#fff"/><circle cx="75" cy="59.4" r="1.3" fill="#fff"/><ellipse cx="39" cy="70" rx="5" ry="2.8" fill="#f79eb1" opacity="0.65"/><ellipse cx="81" cy="70" rx="5" ry="2.8" fill="#f79eb1" opacity="0.65"/><path d="M53 75 Q60 81 67 75" stroke="#b55966" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>`)
+            }
+        ];
+
+        const AVATAR_CHOICES = [
+            '👴🏻', '👵🏻', '👴🏽', '👵🏽',
+            '👨🏻', '👩🏻', '🧑🏻', '🧔🏻',
+            '👨🏻‍🦱', '👩🏻‍🦱', '👩🏻‍🦰', '🧑🏻‍🎤',
+            '👦🏻', '👧🏻', '🧒🏻', '👶🏻',
+            '🎅🏻', '🤶🏻', '⛄', '🦌'
+        ];
+        let selectedNewEmoji = AVATAR_CHOICES[6];
+        let selectedCustomImg = '';
+
+        function renderEmojiPicker() {
+            const customPicker = document.getElementById('custom-3d-picker');
+            if (customPicker) {
+                customPicker.innerHTML = CUSTOM_3D_AVATARS.map(item => `
+                    <button type="button" data-custom-id="${item.id}" aria-label="${item.label}"
+                            class="custom-3d-btn p-1 rounded-full border-2 transition ${selectedCustomImg === item.url ? 'bg-[#fbdde2] border-[#d97c88] scale-110 shadow-md' : 'bg-white border-[#e3d2b3] hover:bg-rose-50 hover:scale-105'}">
+                        <img src="${item.url}" alt="" class="w-11 h-11 rounded-full object-cover shadow-sm">
+                    </button>
+                `).join('');
+
+                customPicker.querySelectorAll('.custom-3d-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = CUSTOM_3D_AVATARS.find(a => a.id === btn.dataset.customId);
+                        if (!found) return;
+                        selectedCustomImg = found.url;
+                        document.getElementById('new-member-img').value = '';
+                        const prevImg = document.getElementById('new-avatar-preview-img');
+                        const prevEmoji = document.getElementById('new-avatar-preview-emoji');
+                        prevImg.src = found.url;
+                        prevImg.classList.remove('hidden');
+                        prevEmoji.classList.add('hidden');
+                        renderEmojiPicker();
+                    });
+                });
+            }
+
+            const picker = document.getElementById('emoji-picker');
+            if (!picker) return;
+            picker.innerHTML = AVATAR_CHOICES.map(emoji => `
+                <button type="button" data-emoji="${emoji}"
+                        class="emoji-choice-btn w-9 h-9 rounded-xl text-xl flex items-center justify-center border transition ${!selectedCustomImg && emoji === selectedNewEmoji ? 'bg-[#fbdde2] border-[#d97c88] scale-110 shadow-sm' : 'bg-white border-[#e3d2b3] hover:bg-rose-50'}">
+                    ${emoji}
+                </button>
+            `).join('');
+
+            picker.querySelectorAll('.emoji-choice-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedNewEmoji = btn.dataset.emoji;
+                    selectedCustomImg = '';
+                    document.getElementById('new-member-img').value = '';
+                    document.getElementById('new-avatar-preview-img').classList.add('hidden');
+                    const prevEmoji = document.getElementById('new-avatar-preview-emoji');
+                    prevEmoji.classList.remove('hidden');
+                    prevEmoji.textContent = selectedNewEmoji;
+                    renderEmojiPicker();
+                });
+            });
+        }
+
+        document.getElementById('new-member-img').addEventListener('change', function() {
+            const prevImg = document.getElementById('new-avatar-preview-img');
+            const prevEmoji = document.getElementById('new-avatar-preview-emoji');
+            if (this.files && this.files[0]) {
+                selectedCustomImg = '';
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    prevImg.src = ev.target.result;
+                    prevImg.classList.remove('hidden');
+                    prevEmoji.classList.add('hidden');
+                    renderEmojiPicker();
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                prevImg.classList.add('hidden');
+                prevEmoji.classList.remove('hidden');
+            }
+        });
+
+        window.deleteMember = function(id) {
+            state.members = state.members.filter(m => m.id !== id);
+            state.excludedIds = state.excludedIds.filter(eid => eid !== id);
+            saveState();
+            renderMembers();
+            showToast('ลบสมาชิกเรียบร้อย');
+        };
+
+        window.updateMemberImage = function(id, input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const member = state.members.find(m => m.id === id);
+                if (member) {
+                    member.img = e.target.result;
+                    saveState();
+                    renderMembers();
+                    showToast('อัปเดตรูปการ์ตูน 3D เรียบร้อย');
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        document.getElementById('add-member-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-member-name').value.trim();
+            const group = document.getElementById('new-member-group').value;
+            const fileInput = document.getElementById('new-member-img');
+            if (!name) return;
+
+            const emoji = selectedNewEmoji || (group === 'adult' ? '🧑🏻' : '👧🏻');
+
+            const addEntry = (imgData) => {
+                state.members.push({
+                    id: 'm_' + Date.now(),
+                    name, group, emoji, img: imgData || ''
+                });
+                saveState();
+                renderMembers();
+                document.getElementById('new-member-name').value = '';
+                fileInput.value = '';
+                document.getElementById('new-avatar-preview-img').classList.add('hidden');
+                document.getElementById('new-avatar-preview-emoji').classList.remove('hidden');
+                showToast(`เพิ่ม "${name}" เรียบร้อย`);
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => addEntry(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                addEntry(selectedCustomImg || '');
+            }
+        });
+
+        document.getElementById('reset-default-members-btn').addEventListener('click', () => {
+            state.members = [...DEFAULT_MEMBERS];
+            state.excludedIds = [];
+            saveState();
+            renderMembers();
+            showToast('คืนค่ารายชื่อตัวอย่างแล้ว');
+        });
+
+        // ===========================
+        // 7. House Image Upload
+        // ===========================
+        document.getElementById('house-upload').addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.houseImg = e.target.result;
+                document.getElementById('house-img').src = e.target.result;
+                saveState();
+                showToast('เปลี่ยนรูปบ้านจัดงานเรียบร้อย');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ===========================
+        // 8. Lucky Draw Spin Logic
+        // ===========================
+        document.getElementById('spin-btn').addEventListener('click', () => {
+            if (state.isSpinning) return;
+            const pool = getEligibleMembers();
+            if (pool.length === 0) {
+                showToast('ไม่มีรายชื่อเหลือในกลุ่มนี้ กด "รีเซ็ตรอบจับ" เพื่อเริ่มใหม่');
+                return;
+            }
+
+            state.isSpinning = true;
+            const spinBtn = document.getElementById('spin-btn');
+            spinBtn.disabled = true;
+
+            const avatarWrap = document.getElementById('spotlight-avatar-wrap');
+            const imgEl = document.getElementById('spotlight-img');
+            const emojiEl = document.getElementById('spotlight-emoji');
+            const nameEl = document.getElementById('spotlight-name');
+            const subEl = document.getElementById('spotlight-sub');
+            avatarWrap.classList.add('char-3d-active');
+
+            const winnerIndex = Math.floor(Math.random() * pool.length);
+            const winner = pool[winnerIndex];
+            const totalSteps = 26;
+            let step = 0;
+
+            function runStep() {
+                step++;
+                const isLast = step >= totalSteps;
+                const current = isLast ? winner : pool[Math.floor(Math.random() * pool.length)];
+
+                setAvatarDisplay(imgEl, emojiEl, current);
+                nameEl.textContent = current.name;
+                subEl.textContent = getGroupLabel(current.group);
+
+                if (!isLast) {
+                    playTick();
+                    // Gradually slow down the shuffle
+                    const delay = 55 + Math.pow(step / totalSteps, 2.5) * 260;
+                    setTimeout(runStep, delay);
+                } else {
+                    // Finish spin
+                    const prizeName = document.getElementById('prize-input').value.trim() || 'รางวัลพิเศษ';
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+                    state.winners.unshift({
+                        ...winner,
+                        prize: prizeName,
+                        time: timeStr
+                    });
+
+                    if (document.getElementById('remove-winner-toggle').checked) {
+                        state.excludedIds.push(winner.id);
+                    }
+
+                    saveState();
+                    renderWinners();
+                    updateRemainingCount();
+                    playWinFanfare();
+                    launchConfetti();
+
+                    // Show Winner Modal
+                    document.getElementById('modal-prize').textContent = prizeName;
+                    document.getElementById('modal-name').textContent = winner.name;
+                    document.getElementById('modal-group').textContent = getGroupLabel(winner.group);
+                    setAvatarDisplay(document.getElementById('modal-img'), document.getElementById('modal-emoji'), winner);
+                    const modal = document.getElementById('winner-modal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+
+                    state.isSpinning = false;
+                    spinBtn.disabled = false;
+                }
+            }
+
+            runStep();
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            const modal = document.getElementById('winner-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+
+        document.getElementById('reset-pool-btn').addEventListener('click', () => {
+            state.excludedIds = [];
+            saveState();
+            updateRemainingCount();
+            showToast('รีเซ็ตรอบจับเรียบร้อย ทุกคนกลับมามีสิทธิ์อีกครั้ง');
+        });
+
+        document.getElementById('clear-history-btn').addEventListener('click', () => {
+            state.winners = [];
+            saveState();
+            renderWinners();
+            showToast('ล้างประวัติผู้โชคดีแล้ว');
+        });
+
+        document.getElementById('draw-group-filter').addEventListener('change', updateRemainingCount);
+        document.getElementById('remove-winner-toggle').addEventListener('change', updateRemainingCount);
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-label').textContent = state.soundEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+            showToast(state.soundEnabled ? 'เปิดเสียงเอฟเฟกต์แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+        });
+
+        // ===========================
+        // 10. Tabs Switching
+        // ===========================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('bg-[#c98a82]', 'bg-[#d97c88]', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white/80', 'text-[#8f5650]', 'border', 'border-[#edd2ce]');
+                });
+                btn.classList.add('bg-[#d97c88]', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-white/80', 'text-[#8f5650]', 'border', 'border-[#edd2ce]');
+
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById('tab-' + target).classList.remove('hidden');
+            });
+        });
+
+        // ===========================
+        // 11. Initialize on Load
+        // ===========================
+        window.onload = function () {
+            if (window.lucide) lucide.createIcons();
+            if (state.houseImg) {
+                document.getElementById('house-img').src = state.houseImg;
+            }
+            renderEmojiPicker();
+            renderMembers();
+            renderWinners();
+            updateRemainingCount();
+            updateExchangeUI();
+            updateSnow();
+            updateConfetti();
+        };
+    </script>
+</body>
+</html>
